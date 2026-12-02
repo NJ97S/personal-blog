@@ -294,7 +294,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
           </figure>
         )}
 
-        <MarkdownView content={post.content} />
+        <MarkdownView content={post.content} className="post-prose" />
 
         {(prevPost || nextPost) && (
           <nav
