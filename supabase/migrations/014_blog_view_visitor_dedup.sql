@@ -1,6 +1,9 @@
 -- 같은 방문자의 블로그 조회수는 경로에 관계없이 4시간 내 중복 제외합니다.
 BEGIN;
 
+-- 인덱스 교체 중 조회수 기록과 잠금 승격이 교착되지 않도록 배타 잠금을 먼저 획득합니다.
+LOCK TABLE public.blog_views IN ACCESS EXCLUSIVE MODE;
+
 CREATE INDEX blog_views_visitor_dedup ON public.blog_views(visitor_hash, viewed_at DESC);
 DROP INDEX public.blog_views_dedup;
 
