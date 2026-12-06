@@ -133,6 +133,17 @@ npm install
    supabase/migrations/002_categories.sql
    supabase/migrations/002_profiles_and_comments_rls.sql
    supabase/migrations/003_posts_slug_allow_korean.sql
+   supabase/migrations/004_post_covers_bucket.sql
+   supabase/migrations/005_post_visibility.sql
+   supabase/migrations/006_post_views.sql
+   supabase/migrations/007_post_views_rpc.sql
+   supabase/migrations/008_comment_auth.sql
+   supabase/migrations/009_comment_auth_search_path.sql
+   supabase/migrations/010_popular_posts_rpc.sql
+   supabase/migrations/011_view_counts.sql
+   supabase/migrations/012_blog_view_baseline.sql
+   supabase/migrations/013_public_comment_visibility.sql
+   supabase/migrations/014_blog_view_visitor_dedup.sql
    ```
 3. Authentication → Users에서 관리자 이메일로 가입
 4. SQL Editor에서 해당 유저를 관리자로 승격
@@ -264,8 +275,8 @@ Project → Settings → Environment Variables에 `.env.local`과 동일한 항�
 
 ### 조회수
 - 데스크톱은 왼쪽 프로필 아래와 푸터에 오늘·총 블로그 조회수를 표시합니다. 모바일에서는 블로그 조회수를 숨기고 방문 집계는 유지합니다. 게시글 목록과 상세에는 게시글별 조회수를 표시합니다.
-- `supabase/migrations/011_view_counts.sql`, `012_blog_view_baseline.sql`을 기존 001–010 마이그레이션 이후 SQL Editor에서 순서대로 실행해야 합니다.
+- 새 환경에서는 위의 마이그레이션 순서를 따릅니다. 기존 환경에서는 013까지 적용한 뒤 SQL Editor에서 `supabase/migrations/014_blog_view_visitor_dedup.sql`을 실행합니다.
 - 게시글 조회수는 기존 `post_views` 기록을 포함합니다. 블로그 총 조회수는 새 집계 시작 전의 게시글 기록을 초기값으로 한 번 반영하고, 이후 `blog_views`만 더합니다(홈·카테고리·태그·검색·게시글 페이지). 초기값의 경계는 최초 `blog_views.viewed_at`이며, 그 시점 이후 게시글 기록은 중복 합산하지 않습니다. 오늘 조회수는 기존과 같이 새 블로그 집계만 사용합니다.
-- 같은 IP와 User-Agent의 같은 페이지 방문은 4시간 내 중복 제외합니다. 오늘은 `Asia/Seoul` 자정 기준이며, 로그인한 관리자와 알려진 봇은 집계하지 않습니다.
+- 같은 IP와 User-Agent의 방문은 블로그 전체에서 4시간 내 중복 제외합니다. 게시글 조회수는 같은 방문자의 같은 게시글 방문을 별도로 4시간 내 중복 제외합니다. 오늘은 `Asia/Seoul` 자정 기준이며, 로그인한 관리자와 알려진 봇은 집계하지 않습니다.
 - 실제 화면이 열린 뒤 Server Action으로 기록하므로 링크 미리 불러오기는 집계하지 않습니다. 목록 조회수는 기존 ISR 정책에 따라 최대 60초 지연될 수 있습니다.
 - 집계 RPC가 실패하면 0 대신 `—`를 표시합니다. 방문자 해시와 개별 방문 기록은 공개하지 않습니다.

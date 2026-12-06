@@ -28,7 +28,7 @@ export default function BlogViewStats({ variant = 'compact' }: { variant?: 'comp
   const stats = useContext(BlogViewsContext)
   const today = stats?.today.toLocaleString('ko-KR') ?? '—'
   const total = stats?.total.toLocaleString('ko-KR') ?? '—'
-  const title = '한국 시간 기준 · 같은 페이지는 4시간 내 중복 제외'
+  const title = '한국 시간 기준 · 같은 방문자는 블로그 전체에서 4시간 내 중복 제외'
 
   if (variant === 'panel') {
     return (
